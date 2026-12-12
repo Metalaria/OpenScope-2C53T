@@ -412,3 +412,29 @@ Not done: reading the flash-size register (`0x1FFFF7E0`), which the link
 does not serve, so section 6's largest application, the flash size less
 `0x7000` (1,019,904 B if the register reads 1024), was not confirmed by a
 read; and no image longer than 759,100 B has been written to the unit.
+
+---
+
+## 10. Follow-up on hardware (2026-12-11 and 2026-12-12)
+
+Same retail unit. The two things 9.3 left as not done.
+
+| What | Result |
+|---|---|
+| The flash-size register, `0x1FFFF7E0` (2026-12-11). The link's code in the application now reads it and reports it. | `0x0400`: 1024 KB. Section 6's largest application is then 1,019,904 B on this unit. |
+| An update with an image of 760,716 B, which ends at `0x080C0B8C` (2026-12-12, `scripts/iap_flash.py` on macOS) | The tool ended with `Firmware flashed` and the unit started. The application area read back over the link, 760,716 B, equal to the image file. |
+| A second one, 760,740 B, ending at `0x080C0BA4` (the same day) | The same: flashed, started, 760,740 B read back equal to the image file. |
+| The calibration table in the settings page (`0x08006038`-`0x0800612F`), read before and after each of the two | Identical. |
+
+These are the first two images on this unit that go past `0x080C07FF`: their last
+sector is in the page at `0x080C0800`, the first of the eight pages of 9.2 that
+held sectors of a FAT volume. So that page has been written by an update, and the
+part of the image in it reads back as the image.
+
+Not read after these updates: the rest of that page past the end of the image,
+and the seven pages after it. So "a longer image erases them as it reaches
+them" (9.3) is still the code's reading for the bytes past the image, not a
+read-out. The logs are in
+[`sessions/2026-12-12_meter_trend`](https://github.com/Metalaria/fnirsi-2c53t-link/tree/main/sessions/2026-12-12_meter_trend)
+and in
+[`docs/hardware_results_2026-12-11.md`](https://github.com/Metalaria/fnirsi-2c53t-link/blob/main/docs/hardware_results_2026-12-11.md).
